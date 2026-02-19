@@ -16,6 +16,7 @@ dependencies = [
     "python-multipart>=0.0.12",
     "python-dotenv>=1.0.1",
     "pydantic-ai[openai]>=0.0.49",
+    "chainlit>=2.0.0",
 ]
 
 [build-system]
