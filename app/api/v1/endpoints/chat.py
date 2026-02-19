@@ -8,11 +8,11 @@ router = APIRouter()
 
 
 @router.post("/chat", response_model=ChatResponse)
-def chat(
+async def chat(
     request: ChatRequest,
     service: AgentService = Depends(get_agent_service),
 ) -> ChatResponse:
     try:
-        return service.answer(request.question)
+        return await service.answer(request.question)
     except Exception as ex:
         raise HTTPException(status_code=500, detail=str(ex))

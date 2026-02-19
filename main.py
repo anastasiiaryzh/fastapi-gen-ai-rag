@@ -1,8 +1,5 @@
 import sys
 import os
-
-from ingestion import fast_ingest
-
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "app"))
 
 from fastapi import FastAPI
