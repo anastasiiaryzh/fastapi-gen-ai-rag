@@ -1,4 +1,12 @@
+from pydantic import BaseModel, Json
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class SeedDocument(BaseModel):
+    path: str
+    source: str
+    collection: str
+
 
 class Settings(BaseSettings):
     api_key: str
@@ -9,6 +17,7 @@ class Settings(BaseSettings):
     qdrant_url: str
     fastembed_model: str = "BAAI/bge-small-en-v1.5"
     embedding_size: int = 384
+    seed_documents: Json[list[SeedDocument]] = []
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
 
-class EmbedderRepository(ABC):
+class Embedder(ABC):
     @abstractmethod
-    def embed(self, texts: list[str]) -> list[list[float]]: ...
+    def embed_documents(self, texts: list[str]) -> list[list[float]]: ...

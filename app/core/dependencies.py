@@ -1,40 +1,33 @@
-from openai import AzureOpenAI
-from llama_index.embeddings.azure_openai import AzureOpenAIEmbedding
-
+from app.application.use_cases.ingest import IngestUseCase
+from app.application.use_cases.rag import RAGUseCase
 from app.core.config import settings
-from app.domain.services.agent import AgentService
+from app.infrastructure.chunker.pdf_chunker import PdfChunker
 from app.infrastructure.embedder.fastembed_embedder import FastEmbedEmbedder
-from app.infrastructure.llm.llm_client import LLMClient
 from app.infrastructure.vector_store.qdrant_store import QdrantStore
 
-azure_openai_client = AzureOpenAI(
-    api_key=settings.api_key,
-    api_version=settings.api_version,
-    azure_endpoint=settings.endpoint,
-)
-
-embed_model = AzureOpenAIEmbedding(
-    model=settings.embedding_deployment,
-    deployment_name=settings.embedding_deployment,
-    api_key=settings.api_key,
-    azure_endpoint=settings.endpoint,
-    api_version=settings.api_version,
-)
-
-_llm_client = LLMClient(
-    client=azure_openai_client,
-    gpt_deployment=settings.gpt_deployment,
-    embedding_deployment=settings.embedding_deployment,
-)
-
 _stores = [
-    QdrantStore(url=settings.qdrant_url, collection_name="kpn_annual_report"),
-    QdrantStore(url=settings.qdrant_url, collection_name="kpn_recruitment"),
+    QdrantStore(url=settings.qdrant_url, collection_name=collection)
+    for collection in dict.fromkeys(doc.collection for doc in settings.seed_documents)
 ]
 
-_agent_service = AgentService(embedder=FastEmbedEmbedder(), stores=_stores)
+_rag_use_case = RAGUseCase(
+    embedder=FastEmbedEmbedder(),
+    stores=_stores,
+    gpt_deployment=settings.gpt_deployment,
+    azure_endpoint=settings.endpoint,
+    api_version=settings.api_version,
+    api_key=settings.api_key,
+)
 
 
-def get_agent_service() -> AgentService:
-    return _agent_service
+def get_rag_use_case() -> RAGUseCase:
+    return _rag_use_case
 
+
+def get_ingest_use_case(collection_name: str) -> IngestUseCase:
+    store = QdrantStore(url=settings.qdrant_url, collection_name=collection_name)
+    return IngestUseCase(
+        loader=PdfChunker(),
+        embedder=FastEmbedEmbedder(),
+        store=store,
+    )
