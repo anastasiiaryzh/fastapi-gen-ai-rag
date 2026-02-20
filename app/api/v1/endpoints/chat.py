@@ -16,7 +16,10 @@ async def chat(
         result = await use_case.answer(request.question)
         return ChatResponse(
             answer=result.answer,
-            sources=[SourceResponse(source=s.source, page_number=s.page_number) for s in result.sources],
+            sources=[
+                SourceResponse(source=s.source, page_number=s.page_number)
+                for s in result.sources
+            ],
         )
     except Exception as ex:
         raise HTTPException(status_code=500, detail=str(ex))

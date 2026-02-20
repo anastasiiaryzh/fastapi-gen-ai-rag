@@ -21,7 +21,9 @@ class QdrantStore(VectorStoreRepository):
         if not self.client.collection_exists(collection_name=self._collection_name):
             self.client.create_collection(
                 collection_name=self._collection_name,
-                vectors_config=VectorParams(size=settings.embedding_size, distance=Distance.COSINE),
+                vectors_config=VectorParams(
+                    size=settings.embedding_size, distance=Distance.COSINE
+                ),
             )
 
     def store(self, chunks: List[Chunk], embeddings: List[List[float]]) -> None:

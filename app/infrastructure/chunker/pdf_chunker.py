@@ -14,7 +14,9 @@ class PdfChunker(DocumentLoader):
         chunk_size: int = 500,
         chunk_overlap: int = 50,
     ):
-        self.splitter = SentenceSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+        self.splitter = SentenceSplitter(
+            chunk_size=chunk_size, chunk_overlap=chunk_overlap
+        )
 
     def load_and_chunk(self, path: str, source: str) -> list[Chunk]:
         docs = PDFReader().load_data(file=Path(path))

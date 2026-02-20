@@ -12,7 +12,6 @@ from app.domain.entities.chunk import Chunk
 from app.domain.interfaces.embedder import Embedder
 from app.domain.interfaces.scraper import Scraper
 from app.domain.interfaces.vector_store import VectorStoreRepository
-from app.infrastructure.scraper.web_scraper import WebScraper
 
 
 @dataclass
@@ -81,7 +80,10 @@ class RAGUseCase:
             async def search(ctx: RunContext[_AgentDeps], query: str) -> str:
                 query_vector = ctx.deps.embedder.embed_documents([query])[0]
                 chunks = store.search(query_vector)
-                ctx.deps.sources.extend(Source(source=chunk.source, page_number=chunk.page_number) for chunk in chunks)
+                ctx.deps.sources.extend(
+                    Source(source=chunk.source, page_number=chunk.page_number)
+                    for chunk in chunks
+                )
                 if not chunks:
                     return "No relevant documents found."
                 return "\n\n---\n\n".join(chunk.text for chunk in chunks)
@@ -99,7 +101,9 @@ class RAGUseCase:
                 if not chunks:
                     return "No content found on domain."
                 query_vector = ctx.deps.embedder.embed_documents([query])[0]
-                chunk_vectors = ctx.deps.embedder.embed_documents([c.text for c in chunks])
+                chunk_vectors = ctx.deps.embedder.embed_documents(
+                    [c.text for c in chunks]
+                )
                 top_chunks = _cosine_top_k(query_vector, chunk_vectors, chunks)
                 ctx.deps.sources.extend(
                     Source(source=chunk.source, page_number=chunk.page_number)

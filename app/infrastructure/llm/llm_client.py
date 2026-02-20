@@ -20,10 +20,15 @@ class LLMClient(LLMRepository):
             model=self.gpt_deployment,
             messages=[
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {question}"},
+                {
+                    "role": "user",
+                    "content": f"Context:\n{context}\n\nQuestion: {question}",
+                },
             ],
         )
         content = response.choices[0].message.content
         if content is None:
-            raise ValueError("LLM returned no text content; response may have been filtered")
+            raise ValueError(
+                "LLM returned no text content; response may have been filtered"
+            )
         return content
