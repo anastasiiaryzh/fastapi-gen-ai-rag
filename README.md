@@ -4,6 +4,9 @@ A multi-agent Retrieval-Augmented Generation (RAG) system for intelligent queryi
 
 ---
 
+<img width="1029" height="703" alt="image" src="https://github.com/user-attachments/assets/c782bd0d-b150-485b-82bd-64bcf217e6e1" />
+
+
 ## Architecture
 
 The system follows **Clean Architecture** with separation between layers:
