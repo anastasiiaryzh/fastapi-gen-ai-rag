@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -9,7 +10,7 @@ from app.application.use_cases.seed import seed_if_empty
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    seed_if_empty()
+    asyncio.create_task(asyncio.to_thread(seed_if_empty))
     yield
 
 

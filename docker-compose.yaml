@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.17.0
+    container_name: qdrant-db
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/6333'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  fastapi-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kpn-rag-app
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    # Ensure uvicorn points to the right file location inside /app
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app --reload-include main.py
+
+volumes:
+  qdrant_storage:
