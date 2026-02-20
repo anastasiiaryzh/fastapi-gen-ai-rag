@@ -20,10 +20,9 @@ class Settings(BaseSettings):
     api_version: str
     gpt_deployment: str
     embedding_deployment: str
+    embedding_size: int 
     endpoint: str
     qdrant_url: str
-    fastembed_model: str = "BAAI/bge-small-en-v1.5"
-    embedding_size: int = 384
     seed_documents: Json[list[SeedDocument]] = []
     mine_domains: Json[list[MineDomain]] = []
 
