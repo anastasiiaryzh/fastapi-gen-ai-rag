@@ -19,7 +19,10 @@ async def main(message: cl.Message):
 
     content = result.answer
     if result.sources:
-        sources_md = "\n".join(f"- {s}" for s in result.sources)
+        sources_md = "\n".join(
+            f"- {s.source} (page {s.page_number})" if s.page_number else f"- {s.source}"
+            for s in result.sources
+        )
         content += f"\n\n**Sources:**\n{sources_md}"
 
     await cl.Message(content=content).send()

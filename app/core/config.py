@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Json
+import ipaddress
+
+from pydantic import BaseModel, Json, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -7,6 +9,11 @@ class SeedDocument(BaseModel):
     source: str
     collection: str
 
+
+class MineDomain(BaseModel):
+    domain: str
+    max_pages: int = 10
+    source: str
 
 class Settings(BaseSettings):
     api_key: str
@@ -18,6 +25,7 @@ class Settings(BaseSettings):
     fastembed_model: str = "BAAI/bge-small-en-v1.5"
     embedding_size: int = 384
     seed_documents: Json[list[SeedDocument]] = []
+    mine_domains: Json[list[MineDomain]] = []
 
     model_config = SettingsConfigDict(
         env_file=".env",
