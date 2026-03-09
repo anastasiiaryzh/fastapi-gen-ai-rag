@@ -14,7 +14,7 @@ async def start():
 async def main(message: cl.Message):
     use_case = get_rag_use_case()
 
-    async with cl.Step(name="Searching KPN documents"):
+    async with cl.Step(name="Searching information about KPN"):
         result = await use_case.answer(message.content)
 
     content = result.answer

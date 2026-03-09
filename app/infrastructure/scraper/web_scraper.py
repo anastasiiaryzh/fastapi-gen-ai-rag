@@ -14,8 +14,10 @@ logger = logging.getLogger(__name__)
 
 
 class WebScraper(Scraper):
-    def __init__(self, max_pages: int = 10) -> None:
+    def __init__(self, max_pages: int = 3, max_depth: int = 5, concurrency: int = 8) -> None:
         self._max_pages = max_pages
+        self._max_depth = max_depth
+        self._concurrency = concurrency
         self._splitter = SentenceSplitter(chunk_size=500, chunk_overlap=50)
 
     async def scrape_and_chunk(self, source: str) -> list[Chunk]:
@@ -24,11 +26,14 @@ class WebScraper(Scraper):
 
         config = CrawlerRunConfig(
             deep_crawl_strategy=BFSDeepCrawlStrategy(
-                max_depth=2,
+                max_depth=self._max_depth,
                 include_external=False,
                 max_pages=self._max_pages,
             ),
             scraping_strategy=LXMLWebScrapingStrategy(),
+            semaphore_count=self._concurrency,
+            page_timeout=15000,
+            word_count_threshold=50,
         )
 
         http_strategy = AsyncHTTPCrawlerStrategy(

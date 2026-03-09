@@ -48,7 +48,7 @@ class QdrantStore(VectorStoreRepository):
             return 0
         return self.client.count(collection_name=self._collection_name).count
 
-    def search(self, query_vector: List[float], top_k: int = 5) -> List[Chunk]:
+    def search(self, query_vector: List[float], top_k: int = 3) -> List[Chunk]:
         results = self.client.query_points(
             collection_name=self._collection_name,
             query=query_vector,
