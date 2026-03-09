@@ -4,7 +4,6 @@ from dataclasses import dataclass, field
 import numpy as np
 from pydantic_ai import Agent, RunContext
 from pydantic_ai.models.openai import OpenAIChatModel
-from pydantic_ai.providers.azure import AzureProvider
 
 from app.core.config import MineDomain
 from app.domain.entities.answer import AnswerResult, Source
@@ -44,24 +43,12 @@ class RAGUseCase:
         embedder: Embedder,
         stores: list[VectorStoreRepository],
         scraper: Scraper,
-        gpt_deployment: str,
-        azure_endpoint: str,
-        api_version: str,
-        api_key: str,
+        model: OpenAIChatModel,
         mine_domains: list[MineDomain] | None = None,
     ) -> None:
         self._embedder = embedder
         self._stores = stores
         self._scraper = scraper
-
-        model = OpenAIChatModel(
-            gpt_deployment,
-            provider=AzureProvider(
-                azure_endpoint=azure_endpoint,
-                api_version=api_version,
-                api_key=api_key,
-            ),
-        )
 
         self._agent: Agent[_AgentDeps, str] = Agent(
             model=model,

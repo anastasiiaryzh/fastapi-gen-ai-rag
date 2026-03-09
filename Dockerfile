@@ -24,6 +24,9 @@ WORKDIR /app
 # Copy installed packages from builder
 COPY --from=builder /install /usr/local
 
+# Install Playwright browser required by Crawl4AI init
+RUN playwright install --with-deps chromium
+
 # Copy app source
 COPY . .
 

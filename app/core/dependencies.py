@@ -1,3 +1,6 @@
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.openai import OpenAIProvider
+
 from app.application.use_cases.ingest import IngestUseCase
 from app.application.use_cases.rag import RAGUseCase
 from app.core.config import settings
@@ -10,14 +13,15 @@ _stores = [
     QdrantStore(url=settings.qdrant_url, collection_name=collection)
     for collection in dict.fromkeys(doc.collection for doc in settings.seed_documents)
 ]
+_model = OpenAIChatModel(
+    settings.gpt_deployment,
+    provider=OpenAIProvider(base_url=settings.api_key),
+)
 _rag_use_case = RAGUseCase(
     embedder=FastEmbedEmbedder(),
     stores=_stores,
     scraper=WebScraper(),
-    gpt_deployment=settings.gpt_deployment,
-    azure_endpoint=settings.endpoint,
-    api_version=settings.api_version,
-    api_key=settings.api_key,
+    model=_model,
     mine_domains=settings.mine_domains,
 )
 
